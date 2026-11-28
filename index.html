@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="th" oncontextmenu="return false;">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>TAKIYAXTOPCHART / ACOUSTIC STUDIO WEB</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body oncontextmenu="return false;">
+  <div class="studio-frame">
+    <!-- Top System Titlebar -->
+    <header class="studio-titlebar" id="titlebar">
+      <div class="titlebar-meta">
+        <span class="status-indicator active"></span>
+        <span class="brand-text">TAKIYAXTOPCHART</span>
+        <span class="divider">/</span>
+        <span class="product-text">ACOUSTIC STUDIO (WEB VERSION)</span>
+        <span class="engine-badge">ROOM DSP 3.0</span>
+      </div>
+    </header>
+
+    <!-- Studio Layout -->
+    <div class="studio-workspace">
+      <!-- Left Rack Panel -->
+      <aside class="rack-panel">
+        <div class="rack-section">
+          <div class="section-label">PROCESSOR RACK</div>
+          <nav class="rack-nav">
+            <button class="nav-item active" id="tab-btn-speaker">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <rect x="4" y="4" width="16" height="16" rx="2"/>
+                <path d="M9 9h6v6H9z"/>
+              </svg>
+              <span>Acoustic Studio</span>
+            </button>
+          </nav>
+        </div>
+
+        <!-- Telemetry Spec Card -->
+        <div class="telemetry-card">
+          <div class="telemetry-header">DSP ACOUSTIC TELEMETRY</div>
+          <div class="telemetry-row">
+            <span class="label">Preset:</span>
+            <span class="val" id="tele-preset">ลำโพงบลูทูธในห้อง</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">Room RT:</span>
+            <span class="val" id="tele-rt">0.47 วิ</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">Distance:</span>
+            <span class="val" id="tele-dist">1.2 ม.</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">Driver Drive:</span>
+            <span class="val" id="tele-drive">12% Tanh</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">Phone AGC:</span>
+            <span class="val" id="tele-agc">Active (55%)</span>
+          </div>
+          <div class="telemetry-row">
+            <span class="label">Ref Match:</span>
+            <span class="val" id="tele-match">Inactive</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- Main Studio Deck -->
+      <main class="main-deck">
+        <!-- VIEW 1: Acoustic Studio Deck -->
+        <div class="deck-view active" id="view-speaker">
+          <div class="deck-header">
+            <div class="deck-info">
+              <h1 class="deck-title">Acoustic Speaker Studio & Room Modeling</h1>
+              <p class="deck-desc">จำลองเสียงเปิดจากลำโพงในห้องและอัดด้วยมือถือ (3D Image-Source Room IR + Saturation + Phone Mic AGC + Reference Match)</p>
+            </div>
+          </div>
+
+          <div class="deck-scrollable">
+            <!-- 1. Source Audio & Real-time Player Card -->
+            <section class="studio-card">
+              <div class="card-title-row">
+                <h2>1. เลือกเพลง & เครื่องเล่นเสียงพรีวิว</h2>
+                <span class="card-badge">REAL-TIME DSP ENGINE</span>
+              </div>
+              <label class="drop-bay" id="song-drop-zone">
+                <input type="file" id="file-input" accept="audio/*,video/*" hidden>
+                <div class="drop-bay-content">
+                  <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+                    <polyline points="17 8 12 3 7 8"/>
+                    <line x1="12" y1="3" x2="12" y2="15"/>
+                  </svg>
+                  <span id="file-label">คลิกเพื่อเลือกไฟล์เพลง หรือลากไฟล์มาวาง (รองรับ mp3, wav, m4a, flac)</span>
+                </div>
+              </label>
+
+              <!-- Studio Audio Player -->
+              <div class="audio-player-deck">
+                <button id="play-btn" class="btn-play-pause" disabled>
+                  <span id="play-text">เล่น</span>
+                </button>
+                <div class="seek-wrapper">
+                  <input type="range" id="seek-bar" min="0" max="1000" value="0" disabled>
+                </div>
+                <div class="time-readout" id="time-display">0:00 / 0:00</div>
+              </div>
+
+              <!-- Realtime A/B Compare Toggle -->
+              <div class="ab-compare-row">
+                <button id="ab-btn" class="btn-ab" disabled>
+                  <span class="led-dot"></span>
+                  <span id="ab-text">ตอนนี้: เสียงที่แปลงแล้ว (Speaker DSP)</span>
+                </button>
+                <span class="ab-hint">กดเพื่อสลับฟังเทียบกับเพลงต้นฉบับแบบเรียลไทม์ (Seamless A/B)</span>
+              </div>
+            </section>
+
+            <!-- 2. Presets & Acoustic Tuning Card -->
+            <section class="studio-card">
+              <div class="card-title-row">
+                <h2>2. เลือกแบบเสียง & ปรับแต่งมิติห้อง</h2>
+                <span class="card-badge">6 PRESETS • 8 PARAMETERS</span>
+              </div>
+              <div class="preset-chips" id="presets-container"></div>
+              <div class="sliders-grid" id="sliders-container"></div>
+            </section>
+
+            <!-- 3. Reference Clip Spectrum Matcher Card -->
+            <section class="studio-card">
+              <div class="card-title-row">
+                <h2>3. เลียนแบบเสียงจากคลิปตัวอย่าง <span class="opt-tag">ไม่ต้องใช้ก็ได้</span></h2>
+                <span class="card-badge">FFT SPECTRUM FIR MATCH</span>
+              </div>
+              <p class="card-desc">ใส่ไฟล์เสียงหรือคลิปวิดีโอที่มีเสียงแบบที่ต้องการ ระบบจะวิเคราะห์สเปกตรัม (8192-pt FFT) แล้วสร้าง FIR ฟิลเตอร์ปรับเพลงให้ใกล้เคียงตัวอย่าง</p>
+              
+              <label class="drop-bay small" id="ref-drop-zone">
+                <input type="file" id="ref-input" accept="audio/*,video/*" hidden>
+                <div class="drop-bay-content">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2a10 10 0 1 0 10 10A10 10 0 0 0 12 2zm0 18a8 8 0 1 1-8-8 8 8 0 0 1-8 8z"/>
+                    <path d="M12 6v6l4 2"/>
+                  </svg>
+                  <span id="ref-label">คลิกเพื่อเลือกไฟล์ตัวอย่าง (Audio / Video)</span>
+                </div>
+              </label>
+
+              <div class="ref-control-row">
+                <div class="ref-slider-box">
+                  <div class="slider-header">
+                    <span>ปรับให้เหมือนตัวอย่างมากแค่ไหน (Match Intensity)</span>
+                    <b id="v_amt">80%</b>
+                  </div>
+                  <input type="range" id="amt-slider" min="0" max="100" value="80">
+                </div>
+                <div class="ref-actions">
+                  <button id="btn-match-apply" class="btn-ref pri" disabled>ปรับตามตัวอย่าง</button>
+                  <button id="btn-match-cancel" class="btn-ref sec" disabled>ยกเลิก</button>
+                </div>
+              </div>
+              <div class="ref-status-box" id="match-status">ยังไม่มีการปรับตามตัวอย่าง</div>
+            </section>
+
+            <!-- 4. Master Render & Export Card -->
+            <section class="studio-card">
+              <div class="card-title-row">
+                <h2>4. บันทึกไฟล์ & ส่งออก</h2>
+                <span class="card-badge">MASTER EXPORT</span>
+              </div>
+              <div class="export-deck">
+                <select id="export-format" class="format-select">
+                  <option value="24">WAV 24-bit คุณภาพสูงสุด (Studio Master)</option>
+                  <option value="16">WAV 16-bit ไฟล์เล็กลง (Standard 16-bit)</option>
+                  <option value="mp3">MP3 320kbps คุณภาพสูง (High-Bitrate MP3)</option>
+                </select>
+                <button id="btn-export-master" class="btn-master pri" disabled>
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="currentColor">
+                    <polygon points="5 3 19 12 5 21 5 3"/>
+                  </svg>
+                  <span>สร้างไฟล์มาสเตอร์</span>
+                </button>
+                <a id="download-link" class="btn-download-link" hidden>ดาวน์โหลดไฟล์ลงเครื่อง</a>
+              </div>
+              <div class="export-status-box" id="export-status">พร้อมสร้างไฟล์มาสเตอร์</div>
+              <audio id="result-audio" class="result-player" controls hidden></audio>
+            </section>
+          </div>
+        </div>
+
+        <!-- Console & Telemetry Monitor (Shared Bottom) -->
+        <div class="telemetry-monitor">
+          <div class="monitor-header">
+            <div class="monitor-left">
+              <span class="terminal-dot"></span>
+              <span class="monitor-title">EXECUTION LOG & TELEMETRY</span>
+            </div>
+            <div class="monitor-status" id="monitor-status">SYSTEM READY</div>
+          </div>
+
+          <div class="monitor-body" id="terminal">
+            <div class="log-entry info"><span class="k">[INIT]</span> Initialized Acoustic Speaker Studio Core (Web Edition).</div>
+            <div class="log-entry info"><span class="k">[CORE]</span> Web Audio Image-Source 3D Reverb & Saturation DSP Pipeline Online.</div>
+          </div>
+
+          <!-- Master Process Level Gauge -->
+          <div class="process-gauge">
+            <div class="gauge-track">
+              <div class="gauge-fill" id="progress-bar"></div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script src="app.js"></script>
+</body>
+</html>
