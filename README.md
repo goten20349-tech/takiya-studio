@@ -1,1 +1,0 @@
-# takiya-studio
